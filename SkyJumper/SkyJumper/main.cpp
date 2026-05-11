@@ -1,39 +1,54 @@
-#include <SFML/Graphics.hpp>
+﻿#include <SFML/Graphics.hpp>
 #include <vector>
 #include <ctime>
 #include <cstdlib>
 #include <sstream>
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 
 using namespace sf;
 using namespace std;
+
+Texture bgTexture;
+Texture cloudTexture;
+Texture cactusTexture;
+Texture rocketTexture;
+Texture moonTexture;
+Texture coinTexture;
+Texture starTexture;
+Texture catTexture;
+
+Sprite bgSprite;
+Sprite catSprite;
+Sprite moonSprite;
 
 const int WIDTH = 800;
 const int HEIGHT = 400;
 const float GROUND = 340.0f;
 
-struct Mountain
+struct Cloud
 {
-    ConvexShape shape;
+    Sprite sprite;
     float speed;
 };
 
 struct Obstacle
 {
-    RectangleShape shape;
+    Sprite sprite;
+    FloatRect hitbox;
     int type;
 };
 
 struct Star
 {
-    CircleShape shape;
+    Sprite sprite;
     float speed;
 };
 
 struct Coin
 {
-    CircleShape shape;
+    Sprite sprite;
     bool collected;
 };
 
@@ -61,16 +76,67 @@ int main()
     font.loadFromFile(
         "D:/SEMESTER 6/Game/SkyJumper/x64/Debug/Orbitron.ttf"
     );
+    
+    // MOON
+    moonTexture.loadFromFile("assets/moon.png");
+
+    moonSprite.setTexture(moonTexture);
+
+    moonSprite.setScale(0.15f, 0.15f); // atur ukuran sesuai kebutuhan
+
+    moonSprite.setPosition(560, 50);
+
+    // KUCING
+    catTexture.loadFromFile("assets/cat.png");
+
+    catSprite.setTexture(catTexture);
+
+    catSprite.setScale(0.1f, 0.1f);
+
+    catSprite.setOrigin(
+        catTexture.getSize().x / 2,
+        catTexture.getSize().y / 2
+    );
+
+    // CLOUD
+    cloudTexture.loadFromFile("assets/cloud.png");
+
+    // KAKTUS
+    cactusTexture.loadFromFile("assets/cactus.png");
+
+    // ROCKET
+    rocketTexture.loadFromFile("assets/rocket.png");
+
+    // COIN
+    coinTexture.loadFromFile("assets/coin.png");
+
+    // STAR
+    starTexture.loadFromFile("assets/star.png");
+
+    // BACKGROUND
+    bgTexture.loadFromFile("assets/background.png");
+    bgSprite.setTexture(bgTexture);
+    bgSprite.setScale(
+        (float)WIDTH / bgTexture.getSize().x,
+        (float)HEIGHT / bgTexture.getSize().y
+    );
 
     // PLAYER
-    RectangleShape playerHitbox(Vector2f(40, 50));
-
-    playerHitbox.setFillColor(Color(0, 180, 255));
+    RectangleShape playerHitbox(Vector2f(12, 18));
 
     float playerX = 100;
     float playerY = GROUND - 50;
 
-    playerHitbox.setPosition(playerX, playerY);
+    // HITBOX PAS BADAN KUCING
+    playerHitbox.setPosition(
+        playerX + 14,
+        playerY + 18
+    );
+
+    catSprite.setPosition(
+        playerX + 20,
+        playerY + 38
+    );
 
     // PHYSICS
     float velocityY = 0;
@@ -98,19 +164,20 @@ int main()
     // STAR
     vector<Star> stars;
 
-    for (int i = 0; i < 100; i++)
+    for (int i = 0; i < 50; i++)
     {
         Star s;
 
-        float radius = (rand() % 3) + 1;
+        s.sprite.setTexture(starTexture);
 
-        s.shape.setRadius(radius);
+        float scale =
+            0.01f + (rand() % 2) / 90.0f;
 
-        s.shape.setFillColor(Color::White);
+        s.sprite.setScale(scale, scale);
 
-        s.shape.setPosition(
+        s.sprite.setPosition(
             rand() % WIDTH,
-            rand() % 300
+            rand() % 150
         );
 
         s.speed = 0.5f + (rand() % 100) / 200.0f;
@@ -118,39 +185,40 @@ int main()
         stars.push_back(s);
     }
 
-    //MOUNT
+    // COIN
     vector<Coin> coins;
-
     int coinTimer = 0;
 
-    vector<Mountain> mountains;
+    // PARTICLES
     vector<Particle> particles;
 
-    for (int i = 0; i < 6; i++)
+    // CLOUD
+    vector<Cloud> clouds;
+
+    for (int i = 0; i < 8; i++)
     {
-        Mountain m;
+        Cloud c;
 
-        m.shape.setPointCount(3);
+        c.sprite.setTexture(cloudTexture);
 
-        float w = 180 + rand() % 100;
-        float h = 80 + rand() % 120;
+        float scale = 0.15f + (rand() % 30) / 100.0f;
 
-        m.shape.setPoint(0, Vector2f(0, h));
-        m.shape.setPoint(1, Vector2f(w / 2, 0));
-        m.shape.setPoint(2, Vector2f(w, h));
+        c.sprite.setScale(scale, scale);
 
-        m.shape.setFillColor(Color(30, 30, 60));
+        c.sprite.setPosition(
+            rand() % WIDTH,
+            rand() % 130
+        );
 
-        m.shape.setPosition(i * 180, GROUND - h);
+        c.speed = 0.3f + (rand() % 25) / 10.0f;
 
-        m.speed = 1.0f;
-
-        mountains.push_back(m);
+        clouds.push_back(c); // 🔥 INI WAJIB
     }
 
     // VARIABEL
     int score = 0;
     int highScore = 0;
+    int totalCoins = 0;
 
     bool gameOver = false;
     bool gameStarted = false;
@@ -185,7 +253,7 @@ int main()
                     if (jumps < maxJumps)
                     {
                         if (jumps == 0)
-                            velocityY = -12;
+                            velocityY = -16;
                         else
                             velocityY = -14;
 
@@ -215,11 +283,8 @@ int main()
                         }
                     }
                 }
-                else
+                if (gameOver)
                 {
-                    // RESTART
-                    gameOver = false;
-
                     score = 0;
 
                     obstacleSpeed = 6;
@@ -231,6 +296,31 @@ int main()
                     velocityY = 0;
 
                     jumps = 0;
+
+                    gameOver = false;
+                }
+            }
+
+            // REVIVE
+            if (event.type == Event::KeyPressed &&
+                event.key.code == Keyboard::R)
+            {
+                if (gameOver)
+                {
+                    if (totalCoins >= 5)
+                    {
+                        totalCoins -= 5;
+
+                        gameOver = false;
+
+                        velocityY = 0;
+
+                        jumps = 0;
+
+                        playerY = GROUND - 50;
+
+                        obstacles.clear();
+                    }
                 }
             }
         }
@@ -264,80 +354,161 @@ int main()
                 jumps = 0;
             }
 
-            playerHitbox.setPosition(playerX, playerY);
+            playerHitbox.setPosition(
+                playerX + 14,
+                playerY + 18
+            );
+
+            catSprite.setPosition(
+                playerX + 20,
+                playerY + 38
+            );
 
             // SPAWN OBSTACLE
             spawnTimer++;
 
-            if (spawnTimer >= 70)
+            static int nextSpawn = 50 + rand() % 80;
+
+            if (spawnTimer >= nextSpawn)
             {
                 Obstacle obs;
 
-                int type = rand() % 3;
+                int type;
+
+                if (score >= 1000 && score < 1100)
+                {
+                    type = 1;
+                }
+                else if (score >= 1100)
+                {
+                    type = (rand() % 10 < 4) ? 1 : 0;
+                }
+                else
+                {
+                    type = 0;
+                }
 
                 obs.type = type;
 
                 // ================= CACTUS =================
                 if (type == 0)
                 {
-                    int h = 40 + rand() % 50;
+                    obs.sprite.setTexture(cactusTexture);
 
-                    obs.shape.setSize(Vector2f(30, h));
+                    // RANDOM SIZE
+                    float randomScale =
+                        0.25f + (rand() % 15) / 100.0f;
 
-                    obs.shape.setFillColor(Color(50, 220, 120));
+                    obs.sprite.setScale(
+                        randomScale,
+                        randomScale
+                    );
 
-                    obs.shape.setPosition(WIDTH, GROUND - h);
-                }
+                    // RANDOM POSITION TANAH
+                    FloatRect spriteBounds =
+                        obs.sprite.getGlobalBounds();
 
-                // ================= SPIKE =================
-                else if (type == 1)
-                {
-                    obs.shape.setSize(Vector2f(40, 40));
-
-                    obs.shape.setFillColor(Color(200, 200, 200));
-
-                    obs.shape.setPosition(WIDTH, GROUND - 40);
-                }
-
-                // ================= FLOATING =================
-                else
-                {
-                    obs.shape.setSize(Vector2f(60, 25));
-
-                    obs.shape.setFillColor(Color(180, 80, 255));
-
-                    obs.shape.setPosition(
+                    obs.sprite.setPosition(
                         WIDTH,
-                        180 + rand() % 80
+                        GROUND - obs.sprite.getGlobalBounds().height + 35
+                    );
+
+                    // HITBOX NGIKUT GAMBAR
+                    FloatRect bounds =
+                        obs.sprite.getGlobalBounds();
+
+                    obs.hitbox = FloatRect(
+                        bounds.left + bounds.width * 0.35f,
+                        bounds.top + 10,
+                        bounds.width * 0.3f,
+                        bounds.height - 20
+                    );
+                }
+
+                // ================= ROCKET =================
+                if (type == 1)
+                {
+                    obs.sprite.setTexture(rocketTexture);
+
+                    obs.sprite.setScale(0.18f, 0.18f);
+
+                    // posisi random atas/bawah
+                    int lane = rand() % 2;
+
+                    float rocketY;
+
+                    if (lane == 0)
+                        rocketY = GROUND - 180;
+                    else
+                        rocketY = GROUND - 260;
+
+                    obs.sprite.setPosition(
+                        WIDTH,
+                        rocketY
+                    );
+
+                    FloatRect bounds =
+                        obs.sprite.getGlobalBounds();
+
+                    obs.hitbox = FloatRect(
+                        bounds.left + 10,
+                        bounds.top + 10,
+                        bounds.width - 20,
+                        bounds.height - 20
                     );
                 }
 
                 obstacles.push_back(obs);
 
                 spawnTimer = 0;
+
+                // RANDOM JARAK SPAWN BERIKUTNYA
+                if (score <= 1000)
+                {
+                    nextSpawn = 45 + rand() % 50;
+                }
+                else if (score <= 2500)
+                {
+                    nextSpawn = 35 + rand() % 40;
+                }
+                else
+                {
+                    nextSpawn = 25 + rand() % 35;
+                }
             }
 
             // MOVE OBSTACLE
             for (int i = 0; i < obstacles.size(); i++)
             {
-                obstacles[i].shape.move(-obstacleSpeed, 0);
-                
-                //  FLOATING ANIMATION
+                float speed = obstacleSpeed;
+
+                if (obstacles[i].type == 1)
+                {
+                    speed += 4;
+                }
+
+                obstacles[i].sprite.move(-speed, 0);
+
+                obstacles[i].hitbox.left -= speed;
+
+                // FLOATING ANIMATION
                 if (obstacles[i].type == 2)
                 {
-                    float y = obstacles[i].shape.getPosition().y;
+                    float y = obstacles[i].sprite.getPosition().y;
 
                     y += sin(score * 0.05f + i) * 0.8f;
 
-                    obstacles[i].shape.setPosition(
-                        obstacles[i].shape.getPosition().x,
+                    obstacles[i].sprite.setPosition(
+                        obstacles[i].sprite.getPosition().x,
                         y
                     );
+
+                    obstacles[i].hitbox.top = y;
                 }
 
                 // COLLISION
                 if (playerHitbox.getGlobalBounds().intersects(
-                    obstacles[i].shape.getGlobalBounds()))
+                    obstacles[i].hitbox))
                 {
                     // EXPLOSION
                     for (int j = 0; j < 40; j++)
@@ -361,6 +532,7 @@ int main()
 
                         particles.push_back(p);
                     }
+
                     screenShake = 15;
 
                     gameOver = true;
@@ -374,32 +546,46 @@ int main()
                     obstacles.end(),
                     [](Obstacle& obs)
                     {
-                        return obs.shape.getPosition().x < -50;
+                        return obs.sprite.getPosition().x <
+                            -obs.sprite.getGlobalBounds().width;
                     }),
                 obstacles.end());
+
+            // Update cloud
+            for (auto& c : clouds)
+            {
+                c.sprite.move(-c.speed, 0);
+
+                if (c.sprite.getPosition().x < -200)
+                {
+                    c.sprite.setPosition(
+                        WIDTH + rand() % 200,
+                        40 + rand() % 120
+                    );
+                }
+            }
 
             // STAR MOVE
             for (auto& s : stars)
             {
-                s.shape.move(-s.speed, 0);
+                s.sprite.move(-s.speed, 0);
 
-                if (s.shape.getPosition().x < 0)
+                // BINTANG KEDIP
+                Uint8 alpha = 150 + rand() % 105;
+
+                s.sprite.setColor(
+                    Color(255, 255, 255, alpha)
+                );
+
+                if (s.sprite.getPosition().x < 0)
                 {
-                    s.shape.setPosition(WIDTH, rand() % 300);
+                    s.sprite.setPosition(
+                        WIDTH,
+                        rand() % 300
+                    );
                 }
             }
 
-            // MOUNTAIN MOVE
-            for (auto& m : mountains)
-            {
-                m.shape.move(-m.speed, 0);
-
-                if (m.shape.getPosition().x < -250)
-                {
-                    m.shape.setPosition(WIDTH + rand() % 200,
-                        GROUND - (80 + rand() % 120));
-                }
-            }
 
             // COIN SPAWN
             coinTimer++;
@@ -408,9 +594,9 @@ int main()
             {
                 Coin c;
 
-                c.shape.setRadius(12);
+                c.sprite.setTexture(coinTexture);
 
-                c.shape.setFillColor(Color::Yellow);
+                c.sprite.setScale(0.15f, 0.15f);
 
                 float coinY;
 
@@ -430,7 +616,7 @@ int main()
                     coinY = GROUND - 240;
                 }
 
-                c.shape.setPosition(WIDTH, coinY);
+                c.sprite.setPosition(WIDTH, coinY);
 
                 c.collected = false;
 
@@ -442,16 +628,17 @@ int main()
             // COIN UPDATE
             for (int i = 0; i < coins.size(); i++)
             {
-                coins[i].shape.move(-obstacleSpeed, 0);
+                coins[i].sprite.move(-obstacleSpeed, 0);
 
                 if (!coins[i].collected)
                 {
                     if (playerHitbox.getGlobalBounds().intersects(
-                        coins[i].shape.getGlobalBounds()))
+                        coins[i].sprite.getGlobalBounds()))
                     {
                         coins[i].collected = true;
 
                         score += 100;
+                        totalCoins++;
                     }
                 }
             }
@@ -463,7 +650,7 @@ int main()
                     coins.end(),
                     [](Coin& c)
                     {
-                        return c.shape.getPosition().x < -50
+                        return c.sprite.getPosition().x < -50
                             || c.collected;
                     }),
                 coins.end());
@@ -497,22 +684,11 @@ int main()
         }
 
         // DRAW
-        window.clear(Color(5, 5, 20));
+        window.clear();
 
-        RectangleShape bgTop(Vector2f(WIDTH, HEIGHT / 2));
+        window.draw(bgSprite);
 
-        bgTop.setFillColor(Color(20, 20, 50));
-
-        window.draw(bgTop);
-
-        RectangleShape bgBottom(Vector2f(WIDTH, HEIGHT / 2));
-
-        bgBottom.setPosition(0, HEIGHT / 2);
-
-        bgBottom.setFillColor(Color(40, 10, 10));
-
-        window.draw(bgBottom);
-
+        // SHAKE
         View view = window.getDefaultView();
 
         if (screenShake > 0)
@@ -532,16 +708,19 @@ int main()
 
         window.setView(view);
 
+        // MOON
+        window.draw(moonSprite);
+
         // STARS
         for (auto& s : stars)
         {
-            window.draw(s.shape);
+            window.draw(s.sprite);
         }
 
-        // MOUNTAINS
-        for (auto& m : mountains)
+        // CLOUDS
+        for (auto& c : clouds)
         {
-            window.draw(m.shape);
+            window.draw(c.sprite);
         }
 
         // GROUND
@@ -551,7 +730,12 @@ int main()
 
         glowLine.setPosition(0, GROUND);
 
-        glowLine.setFillColor(Color(255, 100, 50, 120));
+        int pulse =
+            100 + sin(score * 0.05f) * 50;
+
+        glowLine.setFillColor(
+            Color(255, 120, 50, pulse)
+        );
 
         window.draw(glowLine);
 
@@ -574,28 +758,13 @@ int main()
         // OBSTACLE
         for (auto& obs : obstacles)
         {
-            // GLOW
-            RectangleShape glow = obs.shape;
-
-            glow.setFillColor(Color(
-                255,
-                80,
-                80,
-                80
-            ));
-
-            glow.setScale(1.3f, 1.1f);
-
-            window.draw(glow);
-
-            // OBSTACLE
-            window.draw(obs.shape);
+            window.draw(obs.sprite);
         }
-
+        
         // COINS
         for (auto& c : coins)
         {
-            window.draw(c.shape);
+            window.draw(c.sprite);
         }
 
         // PARTICLES
@@ -604,181 +773,8 @@ int main()
             window.draw(p.shape);
         }
 
-        // ================= CAT GLOW =================
-
-        CircleShape glow(40);
-
-        glow.setFillColor(Color(255, 120, 220, 50));
-
-        glow.setOrigin(40, 40);
-
-        glow.setPosition(
-            playerHitbox.getPosition().x + 20,
-            playerHitbox.getPosition().y + 25
-        );
-
-        window.draw(glow);
-
-        // ================= CAT BODY =================
-
-        CircleShape body(20);
-
-        body.setFillColor(Color(255, 120, 220));
-
-        body.setPosition(
-            playerHitbox.getPosition().x,
-            playerHitbox.getPosition().y + 8
-        );
-
-        window.draw(body);
-
-        // ================= CAT BELLY =================
-
-        CircleShape belly(10);
-
-        belly.setFillColor(Color(255, 200, 230));
-
-        belly.setPosition(
-            playerHitbox.getPosition().x + 10,
-            playerHitbox.getPosition().y + 22
-        );
-
-        window.draw(belly);
-
-        // ================= EARS =================
-
-        ConvexShape ear1;
-
-        ear1.setPointCount(3);
-
-        ear1.setPoint(0, Vector2f(
-            playerHitbox.getPosition().x + 5,
-            playerHitbox.getPosition().y + 12
-        ));
-
-        ear1.setPoint(1, Vector2f(
-            playerHitbox.getPosition().x + 12,
-            playerHitbox.getPosition().y - 5
-        ));
-
-        ear1.setPoint(2, Vector2f(
-            playerHitbox.getPosition().x + 18,
-            playerHitbox.getPosition().y + 12
-        ));
-
-        ear1.setFillColor(Color(255, 120, 220));
-
-        window.draw(ear1);
-
-        ConvexShape ear2;
-
-        ear2.setPointCount(3);
-
-        ear2.setPoint(0, Vector2f(
-            playerHitbox.getPosition().x + 22,
-            playerHitbox.getPosition().y + 12
-        ));
-
-        ear2.setPoint(1, Vector2f(
-            playerHitbox.getPosition().x + 30,
-            playerHitbox.getPosition().y - 5
-        ));
-
-        ear2.setPoint(2, Vector2f(
-            playerHitbox.getPosition().x + 36,
-            playerHitbox.getPosition().y + 12
-        ));
-
-        ear2.setFillColor(Color(255, 120, 220));
-
-        window.draw(ear2);
-
-        // ================= EYES =================
-
-        CircleShape eye1(3);
-
-        eye1.setFillColor(Color::Black);
-
-        eye1.setPosition(
-            playerHitbox.getPosition().x + 10,
-            playerHitbox.getPosition().y + 20
-        );
-
-        window.draw(eye1);
-
-        CircleShape eye2(3);
-
-        eye2.setFillColor(Color::Black);
-
-        eye2.setPosition(
-            playerHitbox.getPosition().x + 25,
-            playerHitbox.getPosition().y + 20
-        );
-
-        window.draw(eye2);
-
-        // ================= MOUTH =================
-
-        RectangleShape mouth(Vector2f(6, 2));
-
-        mouth.setFillColor(Color::Black);
-
-        mouth.setPosition(
-            playerHitbox.getPosition().x + 17,
-            playerHitbox.getPosition().y + 30
-        );
-
-        window.draw(mouth);
-
-        // ================= TAIL =================
-
-        RectangleShape tail(Vector2f(18, 5));
-
-        tail.setFillColor(Color(255, 120, 220));
-
-        tail.setOrigin(0, 2);
-
-        tail.setRotation(
-            static_cast<float>(
-                sin(legAnim * 5) * 25
-                )
-        );
-
-        tail.setPosition(
-            playerHitbox.getPosition().x - 8,
-            playerHitbox.getPosition().y + 28
-        );
-
-        window.draw(tail);
-
-        // ================= LEGS =================
-
-        float legMove =
-            std::abs(std::sin(legAnim * 8.0f)) * 5.0f;
-
-        // FRONT LEG
-        RectangleShape leg1(Vector2f(6, 14));
-
-        leg1.setFillColor(Color(255, 90, 210));
-
-        leg1.setPosition(
-            playerHitbox.getPosition().x + 8,
-            playerHitbox.getPosition().y + 36 + legMove
-        );
-
-        window.draw(leg1);
-
-        // BACK LEG
-        RectangleShape leg2(Vector2f(6, 14));
-
-        leg2.setFillColor(Color(255, 90, 210));
-
-        leg2.setPosition(
-            playerHitbox.getPosition().x + 25,
-            playerHitbox.getPosition().y + 36 + (5 - legMove)
-        );
-
-        window.draw(leg2);
+        // PLAYER
+        window.draw(catSprite);
 
         // SCORE TEXT
         Text scoreText;
@@ -817,6 +813,25 @@ int main()
         bestText.setPosition(20, 60);
 
         window.draw(bestText);
+
+        // COIN TEXT
+        Text coinText;
+
+        coinText.setFont(font);
+
+        coinText.setCharacterSize(20);
+
+        coinText.setFillColor(Color::Yellow);
+
+        stringstream cs;
+
+        cs << "COINS : " << totalCoins;
+
+        coinText.setString(cs.str());
+
+        coinText.setPosition(20, 100);
+
+        window.draw(coinText);
 
         // SPEED
         Text speedText;
@@ -912,6 +927,7 @@ int main()
 
             window.draw(over);
 
+            // RESTART TEXT
             Text retry;
 
             retry.setFont(font);
@@ -925,6 +941,23 @@ int main()
             retry.setPosition(215, 190);
 
             window.draw(retry);
+
+            // REVIVE TEXT
+            Text revive;
+
+            revive.setFont(font);
+
+            revive.setCharacterSize(20);
+
+            revive.setFillColor(Color::Yellow);
+
+            revive.setString(
+                "PRESS 'R' TO REVIVE (5 COINS)"
+            );
+
+            revive.setPosition(230, 225);
+
+            window.draw(revive);
         }
 
         //HIT FLASH EFFECT
