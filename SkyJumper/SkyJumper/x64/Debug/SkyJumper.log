@@ -1,23 +1,23 @@
 ﻿  main.cpp
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(98,32): warning C4244: 'argument': conversion from 'T' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(98,32): warning C4244:         with
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(98,32): warning C4244:         [
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(98,32): warning C4244:             T=unsigned int
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(98,32): warning C4244:         ]
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(97,32): warning C4244: 'argument': conversion from 'T' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(97,32): warning C4244:         with
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(97,32): warning C4244:         [
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(97,32): warning C4244:             T=unsigned int
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(97,32): warning C4244:         ]
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(180,20): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(179,20): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(210,20): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(209,20): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(563,28): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(562,31): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(584,32): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(698,27): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(701,27): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(733,19): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
-D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(749,21): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(115,32): warning C4244: 'argument': conversion from 'T' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(115,32): warning C4244:         with
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(115,32): warning C4244:         [
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(115,32): warning C4244:             T=unsigned int
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(115,32): warning C4244:         ]
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(114,32): warning C4244: 'argument': conversion from 'T' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(114,32): warning C4244:         with
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(114,32): warning C4244:         [
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(114,32): warning C4244:             T=unsigned int
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(114,32): warning C4244:         ]
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(226,20): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(225,20): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(256,20): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(255,20): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(625,28): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(624,31): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(646,32): warning C4244: 'argument': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(761,27): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(764,27): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(796,19): warning C4244: 'initializing': conversion from 'float' to 'int', possible loss of data
+D:\SEMESTER 6\Game\SkyJumper\SkyJumper\main.cpp(812,21): warning C4244: 'initializing': conversion from 'int' to 'float', possible loss of data
   SkyJumper.vcxproj -> D:\SEMESTER 6\Game\SkyJumper\x64\Debug\SkyJumper.exe

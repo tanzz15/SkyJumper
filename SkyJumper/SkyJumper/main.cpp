@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <SFML/Audio.hpp>
 
 using namespace sf;
 using namespace std;
@@ -22,6 +23,22 @@ Texture catTexture;
 Sprite bgSprite;
 Sprite catSprite;
 Sprite moonSprite;
+
+SoundBuffer jumpBuffer;
+SoundBuffer coinBuffer;
+SoundBuffer cactusBuffer;
+SoundBuffer rocketBuffer;
+SoundBuffer startBuffer;
+SoundBuffer reviveBuffer;
+
+Sound jumpSound;
+Sound coinSound;
+Sound cactusSound;
+Sound rocketSound;
+Sound startSound;
+Sound reviveSound;
+
+Music bgMusic;
 
 const int WIDTH = 800;
 const int HEIGHT = 400;
@@ -97,6 +114,35 @@ int main()
         catTexture.getSize().x / 2,
         catTexture.getSize().y / 2
     );
+
+    jumpBuffer.loadFromFile("assets/jump.wav");
+    coinBuffer.loadFromFile("assets/coin.wav");
+    cactusBuffer.loadFromFile("assets/cactus.wav");
+    rocketBuffer.loadFromFile("assets/rocket.wav");
+    startBuffer.loadFromFile("assets/start.wav");
+    reviveBuffer.loadFromFile("assets/revive.wav");
+
+    jumpSound.setBuffer(jumpBuffer);
+    coinSound.setBuffer(coinBuffer);
+    cactusSound.setBuffer(cactusBuffer);
+    rocketSound.setBuffer(rocketBuffer);
+    startSound.setBuffer(startBuffer);
+    reviveSound.setBuffer(reviveBuffer);
+
+    // VOLUME
+    jumpSound.setVolume(100);
+    coinSound.setVolume(100);
+    cactusSound.setVolume(70);
+    rocketSound.setVolume(70);
+    startSound.setVolume(100);
+    reviveSound.setVolume(80);
+
+
+    // MUSIC
+    bgMusic.openFromFile("assets/bgm.ogg");
+    bgMusic.setLoop(true);
+    bgMusic.setVolume(20);
+    bgMusic.play();
 
     // CLOUD
     cloudTexture.loadFromFile("assets/cloud.png");
@@ -246,6 +292,7 @@ int main()
                 if (!gameStarted)
                 {
                     gameStarted = true;
+                    startSound.play();
                 }
 
                 if (!gameOver && gameStarted)
@@ -258,6 +305,7 @@ int main()
                             velocityY = -14;
 
                         jumps++;
+                        jumpSound.play();
 
                         // JUMP PARTICLES
                         for (int i = 0; i < 12; i++)
@@ -285,6 +333,8 @@ int main()
                 }
                 if (gameOver)
                 {
+                    startSound.play();
+
                     score = 0;
 
                     obstacleSpeed = 6;
@@ -310,6 +360,8 @@ int main()
                     if (totalCoins >= 5)
                     {
                         totalCoins -= 5;
+
+                        reviveSound.play();
 
                         gameOver = false;
 
@@ -510,6 +562,16 @@ int main()
                 if (playerHitbox.getGlobalBounds().intersects(
                     obstacles[i].hitbox))
                 {
+                    // SOUND BERDASARKAN TYPE
+                    if (obstacles[i].type == 0)
+                    {
+                        cactusSound.play();
+                    }
+                    else if (obstacles[i].type == 1)
+                    {
+                        rocketSound.play();
+                    }
+
                     // EXPLOSION
                     for (int j = 0; j < 40; j++)
                     {
@@ -639,6 +701,7 @@ int main()
 
                         score += 100;
                         totalCoins++;
+                        coinSound.play();
                     }
                 }
             }
